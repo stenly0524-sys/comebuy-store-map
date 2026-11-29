@@ -292,12 +292,14 @@ function calendar(){
   if(count)day.append(el('span','cb-v4-dot','●'));const events=[...meetings,...personal,...projectTodos.map(t=>({...t,title:t.n+'｜'+t.label}))].filter(x=>x.date===d);if(events.length){day.title=events.map(x=>(x.time||'')+' '+x.title).join('\n');day.setAttribute('aria-label',d+' '+day.title)}
   grid.append(day)
  }context.body.append(grid);
- const sections=[
-  ['本日待辦',jobs.filter(x=>x.date===pickedDay)],
-  ['尚未完成',jobs.filter(x=>x.date<todayStr&&x.date!==pickedDay).sort((a,b)=>a.date.localeCompare(b.date))]
- ];
- for(const [label,items] of sections){
-  const linked=projectTodos.filter(t=>label==='本日待辦'?t.date===pickedDay:t.date<todayStr&&t.date!==pickedDay);const extra=[...personal,...(label==='本日待辦'?meetings.map(t=>({...t,calendarMeeting:true})):[])].filter(t=>!t.done&&(label==='本日待辦'?t.date===pickedDay:t.date<todayStr&&t.date!==pickedDay));context.body.append(el('h3','cb-v4-section-title',label+'（'+(items.length+extra.length+linked.length)+'）'));for(const t of extra){if(t.calendarMeeting){const b=btn('工作｜'+(t.time||'')+'｜會議：'+t.title,()=>dailyEdit(t.date,t),'cb-v4-job');context.body.append(b)}else if(t.routine){const b=btn('工作｜'+t.date+' '+(t.time||'')+'｜'+t.title,()=>routineEdit(t),'cb-v4-job');context.body.append(b)}else context.body.append(dailyRow(t));}
+ const weekStart=addDays(todayStr,-((new Date(todayStr+'T00:00:00Z').getUTCDay()+6)%7)),nextWeek=addDays(weekStart,7),weekAfter=addDays(weekStart,14);
+ const sections=[['本日待辦',d=>d===pickedDay]];
+ if(calendarSource==='all')sections.push(['本週待辦',d=>d>=todayStr&&d<nextWeek&&d!==pickedDay],['下週待辦',d=>d>=nextWeek&&d<weekAfter&&d!==pickedDay]);
+ sections.push(['尚未完成',d=>d<todayStr&&d!==pickedDay]);
+ const byDate=(a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.time||'').localeCompare(String(b.time||''));
+ for(const [label,matches] of sections){
+  const items=jobs.filter(x=>matches(x.date)).sort(byDate);
+  const linked=projectTodos.filter(t=>matches(t.date)).sort(byDate);const extra=[...personal,...(label==='尚未完成'?[]:meetings.map(t=>({...t,calendarMeeting:true})))].filter(t=>!t.done&&matches(t.date)).sort(byDate);context.body.append(el('h3','cb-v4-section-title',label+'（'+(items.length+extra.length+linked.length)+'）'));for(const t of extra){if(t.calendarMeeting){const b=btn('工作｜'+(label==='本日待辦'?'':t.date+' ')+(t.time||'')+'｜會議：'+t.title,()=>dailyEdit(t.date,t),'cb-v4-job');context.body.append(b)}else if(t.routine){const b=btn('工作｜'+t.date+' '+(t.time||'')+'｜'+t.title,()=>routineEdit(t),'cb-v4-job');context.body.append(b)}else context.body.append(dailyRow(t));}
   for(const t of linked){const b=btn('',()=>context.openProjectTodo?.(t),'cb-v4-job');b.append(el('strong','','專案｜'+t.n+'｜'+t.label),el('span','',t.date+'｜'+t.value));context.body.append(b)}
   if(!items.length&&!extra.length&&!linked.length)context.body.append(el('p','cb-v4-empty','無待辦項目'));
   for(const x of items.slice(0,40)){
