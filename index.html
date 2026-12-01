@@ -1052,5 +1052,10 @@ function schedule(){if(!queued){queued=true;requestAnimationFrame(update)}}new M
 .cb-work-floating>.cb-v4-modal,.cb-work-floating>.cb-schedule-modal{width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;max-height:100%!important;margin:0!important;border-radius:16px!important;box-shadow:0 12px 36px #0005;flex-shrink:1!important}
 .cb-work-floating .cb-v4-modal-content,.cb-work-floating .cb-schedule-body{min-height:0!important;overflow-y:auto!important}
 </style>
+<style id="cb-main-drawer-restored-position">
+#drawer.open.cb-restored-drawer{top:var(--cb-restored-top)!important;bottom:10px!important;height:auto!important;max-height:none!important;left:10px!important;right:10px!important;transform:none!important}
+#drawer.open.cb-restored-drawer .drawerbody{min-height:0;overflow-y:auto}
+</style>
+<script>(()=>{const drawer=document.getElementById('drawer');const bar=document.querySelector('.top .card');if(!drawer||!bar)return;let base=0;function sync(){if(!drawer.classList.contains('open'))return;const v=window.visualViewport;const h=document.documentElement.clientHeight;const keyboard=v&&(h-v.height>120||window.innerHeight-v.height>120);if(keyboard)return;const top=Math.max(0,Math.ceil(bar.getBoundingClientRect().bottom+8));if(top>=h-80)return;drawer.style.setProperty('--cb-restored-top',top+'px');drawer.style.setProperty('--drawer-top',top+'px');if(!drawer.classList.contains('cb-restored-drawer'))drawer.classList.add('cb-restored-drawer')}function schedule(){requestAnimationFrame(sync)}window.addEventListener('resize',schedule);window.visualViewport?.addEventListener('resize',schedule);window.visualViewport?.addEventListener('scroll',schedule);document.addEventListener('focusout',schedule);new MutationObserver(schedule).observe(drawer,{attributes:true,attributeFilter:['class']});if(window.ResizeObserver)new ResizeObserver(schedule).observe(bar);schedule()})();</script>
 </body>
 </html>
